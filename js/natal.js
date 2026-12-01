@@ -6,7 +6,7 @@
      Foto do kit: img/<id-do-kit>.jpg */
 window.NATAL = {
   ate: "2026-12-12",
-  fim: "2026-12-25",
+  fim: "2026-11-30",   // Natal desligado em 01/12/2026. Para ligar de novo, ponha uma data futura aqui.
   c1: "#EADBD3", c2: "#7A2E2A",
   texto: "Canela, maçã, baunilha e especiarias. Os cheiros que deixam a casa com cara de Natal, e kits prontos para presentear.",
   // Presentes por preço: os kits abaixo, separados nestas faixas

@@ -140,7 +140,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
 .prod .line{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .prod h3{font-size:19px;line-height:1.2}
 .prod .sub{font-family:var(--prose);font-style:italic;color:var(--muted);font-size:16px}
-.prod .buy{margin-top:auto;padding-top:12px;display:flex;gap:8px;align-items:stretch}
+.prod .buy{margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
 .prod .buy .btn{flex:1;padding:11px 12px}
 .prod.in .buy .btn{background:var(--sage-deep);border-color:var(--sage-deep)}
 .ph{width:100%;height:100%;display:grid;place-items:center}
@@ -439,3 +439,6 @@ html.travado{overflow:hidden}
 @media (max-width:420px){.top-l{gap:11px}.top-l a{font-size:9.5px;letter-spacing:.05em}}
 .det-foto .ph{position:relative}
 .det-foto .ph img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+/* sachês de 10 g: mínimo de 5 por aroma */
+.min-qtd{flex-basis:100%;margin:6px 0 0;font-family:var(--prose);font-style:italic;font-size:14px;line-height:1.3;color:var(--muted)}

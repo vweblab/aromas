@@ -62,6 +62,9 @@ function montagem(ps){
 let bag = {};
 try { bag = JSON.parse(localStorage.getItem("sacola") || "{}") || {}; } catch(e) { bag = {}; }
 Object.keys(bag).forEach(id => { if (!BY_ID[id]) delete bag[id]; });
+// Sachês de 10 g: pedido mínimo de 5 por aroma, de 5 em 5
+const passo = id => { const p = BY_ID[id]; return p && p.tipo === "sache" && p.tam === "10 g" ? 5 : 1; };
+Object.keys(bag).forEach(id => { if (!BY_ID[id]) return; const m = passo(id); if (bag[id] % m) bag[id] = Math.ceil(bag[id] / m) * m; });
 const save = () => { try { localStorage.setItem("sacola", JSON.stringify(bag)); } catch(e){} };
 const bagCount = () => Object.values(bag).reduce((a,b) => a+b, 0);
 const nomeProd = p => p.aroma ? `${T[p.tipo].nome} ${aromaLabel(AR[p.aroma])}` : (p.tipo === "oleo" ? `Óleo essencial ${p.nome}` : p.tipo === "aparelho" ? `Aromatizador ${p.nome}` : p.nome || T[p.tipo].nome);
@@ -85,7 +88,8 @@ const itensKit = p => {
 };
 const precoHTML = p => preco(p) ? `${p.kit ? `<s class="de" aria-label="Antes ${BRL(precoCheio(p))}">${BRL(precoCheio(p))}</s> ` : ""}${BRL(preco(p))}` : `<span class="consultar">Valor sob consulta</span>`;
 function setQty(id, q){
-  if (q <= 0) delete bag[id]; else bag[id] = Math.min(q, 99);
+  const m = passo(id);
+  if (q <= 0) delete bag[id]; else bag[id] = Math.min(Math.ceil(q / m) * m, Math.floor(99 / m) * m);
   save(); updateBadge(); refreshProd(id);
   if ($("#drawer").classList.contains("open") && !sent) renderBag();
 }
@@ -135,10 +139,11 @@ function tirar(id){
 
 /* ---------- Cartões ---------- */
 function buyCtl(id){
-  const q = bag[id] || 0, nome = esc(nomeProd(BY_ID[id]));
+  const q = bag[id] || 0, nome = esc(nomeProd(BY_ID[id])), m = passo(id);
+  const um = m > 1 ? `${m}` : "um", aviso = m > 1 ? `<p class="min-qtd">Pedido mínimo de ${m} por aroma, de ${m} em ${m}.</p>` : "";
   return q
-    ? `<div class="qty" role="group" aria-label="Quantidade de ${nome}"><button type="button" data-dec="${id}" aria-label="Tirar um ${nome}">−</button><span aria-live="polite">${q}</span><button type="button" data-inc="${id}" aria-label="Pôr mais um ${nome}">+</button></div><button type="button" class="btn" data-open-bag>Ver sacola</button>`
-    : `<button type="button" class="btn" data-add="${id}" aria-label="Adicionar ${nome} à sacola">Adicionar</button>`;
+    ? `<div class="qty" role="group" aria-label="Quantidade de ${nome}"><button type="button" data-dec="${id}" aria-label="Tirar ${um} ${nome}">−</button><span aria-live="polite">${q}</span><button type="button" data-inc="${id}" aria-label="Pôr mais ${um} ${nome}">+</button></div><button type="button" class="btn" data-open-bag>Ver sacola</button>${aviso}`
+    : `<button type="button" class="btn" data-add="${id}" aria-label="Adicionar ${m > 1 ? m + " " : ""}${nome} à sacola">${m > 1 ? `Adicionar ${m}` : "Adicionar"}</button>${aviso}`;
 }
 function prodCard(p, comAroma){
   const a = p.aroma ? AR[p.aroma] : null;
@@ -577,11 +582,11 @@ function renderBag(){
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm],[data-open-bag],[data-scroll]");
   if (!t) return;
-  if (t.dataset.add){ const id = t.dataset.add; setQty(id, 1); updateBadge(true);
-    toast(`${nomeProd(BY_ID[id])} está na sacola.`, { label:"Ver sacola", fn:openBag });
+  if (t.dataset.add){ const id = t.dataset.add; setQty(id, passo(id)); updateBadge(true);
+    toast(`${passo(id) > 1 ? passo(id) + "x " : ""}${nomeProd(BY_ID[id])} ${passo(id) > 1 ? "estão" : "está"} na sacola.`, { label:"Ver sacola", fn:openBag });
     const q = detAberto === id ? $("#det [data-inc]") : document.querySelector(`.prod[data-id="${id}"] [data-inc]`); q && q.focus(); }
-  else if (t.dataset.inc) setQty(t.dataset.inc, (bag[t.dataset.inc]||0) + 1);
-  else if (t.dataset.dec){ const id = t.dataset.dec; if ((bag[id]||0) <= 1) tirar(id); else setQty(id, bag[id] - 1); }
+  else if (t.dataset.inc) setQty(t.dataset.inc, (bag[t.dataset.inc]||0) + passo(t.dataset.inc));
+  else if (t.dataset.dec){ const id = t.dataset.dec; if ((bag[id]||0) <= passo(id)) tirar(id); else setQty(id, bag[id] - passo(id)); }
   else if (t.dataset.rm) tirar(t.dataset.rm);
   else if (t.hasAttribute("data-open-bag")){ fecharDet(true); openBag(); }
   if ((t.dataset.inc || t.dataset.dec) && !t.isConnected){
